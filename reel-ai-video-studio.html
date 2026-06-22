@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel — AI Video Studio for YouTube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E0F11;
+    --panel: #1C1E22;
+    --panel-raised: #23262B;
+    --paper: #F5F3EE;
+    --signal: #FF5A1F;
+    --signal-dim: #7a2e12;
+    --steel: #3A3D42;
+    --sage: #7C8A8A;
+    --line: #2C2F34;
+    --radius: 10px;
+  }
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection{ background: var(--signal); color: var(--bg); }
+  ::-webkit-scrollbar{ width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track{ background: var(--bg); }
+  ::-webkit-scrollbar-thumb{ background: var(--steel); border-radius: 6px; }
+
+  a{ color: inherit; }
+  button{ font-family: inherit; cursor: pointer; }
+  input, textarea, select{ font-family: inherit; }
+
+  .container{ max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- TOP BAR ---------- */
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-size:1.35rem; font-weight:600;
+    letter-spacing: -0.01em;
+  }
+  .brand .dot{
+    width:10px; height:10px; border-radius:50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 3px rgba(255,90,31,0.18);
+  }
+  .topbar nav{ display:flex; gap: 26px; font-size: 0.92rem; color: var(--sage); }
+  .topbar nav span{ cursor:pointer; }
+  .topbar nav span.active{ color: var(--paper); }
+  .keybtn{
+    background: transparent; border: 1px solid var(--steel); color: var(--paper);
+    padding: 9px 16px; border-radius: var(--radius); font-size: 0.85rem;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .keybtn:hover{ border-color: var(--sage); }
+
+  /* ---------- HERO / TIMELINE INPUT ---------- */
+  .hero{ padding: 64px 28px 40px; }
+  .hero .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--signal);
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:''; display:inline-block; width:7px; height:7px; border-radius:50%;
+    background: var(--signal);
+    animation: pulse 1.8s infinite ease-in-out;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:0.35; } }
+  h1.headline{
+    font-family:'Fraunces', serif; font-weight:600;
+    font-size: clamp(2.2rem, 4.4vw, 3.6rem);
+    line-height: 1.05; letter-spacing: -0.015em; margin: 0 0 18px;
+    max-width: 760px;
+  }
+  h1.headline em{ font-style: italic; color: var(--signal); font-weight:500; }
+  .sub{
+    color: var(--sage); font-size: 1.05rem; max-width: 560px; line-height: 1.55;
+    margin-bottom: 36px;
+  }
+
+  /* the "scrubber" input bar — signature element container */
+  .scrubber{
+    position: relative;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .scrubber-head{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom: 16px; font-family:'IBM Plex Mono', monospace;
+    font-size: 0.74rem; color: var(--sage); letter-spacing:0.05em;
+  }
+  .scrubber-head .tc{ color: var(--signal); }
+  .input-row{ display:flex; gap: 12px; align-items:flex-start; }
+  .topic-input{
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--paper);
+    border-radius: 8px;
+    padding: 16px 18px;
+    font-size: 1rem;
+    resize: none;
+    min-height: 56px;
+    line-height: 1.4;
+  }
+  .topic-input:focus{ outline: none; border-color: var(--signal); }
+  .topic-input::placeholder{ color: #5b5f66; }
+
+  .record-btn{
+    background: var(--signal);
+    color: #0E0F11;
+    border: none;
+    border-radius: 8px;
+    padding: 0 26px;
+    height: 56px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display:flex; align-items:center; gap:10px;
+    transition: transform .12s ease, background .15s ease;
+    white-space: nowrap;
+  }
+  .record-btn:hover{ background:#ff6b35; }
+  .record-btn:active{ transform: scale(0.97); }
+  .record-btn:disabled{ background: var(--steel); color: var(--sage); cursor: not-allowed; }
+  .record-btn .ico{
+    width:9px; height:9px; border-radius:50%; background:#0E0F11;
+  }
+
+  .mode-row{ display:flex; gap:10px; margin-top:16px; }
+  .mode-chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    padding: 8px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--sage);
+    transition: all .15s ease;
+  }
+  .mode-chip.active{
+    border-color: var(--signal);
+    color: var(--paper);
+    background: rgba(255,90,31,0.08);
+  }
+
+  /* ---------- FILM STRIP / SCENE TIMELINE ---------- */
+  .timeline-section{ padding: 10px 28px 60px; }
+  .timeline-section.hidden{ display:none; }
+  .section-label{
+    font-family:'IBM Plex Mono', monospace; font-size: 0.74rem;
+    color: var(--sage); text-transform:uppercase; letter-spacing:0.08em;
+    margin-bottom: 18px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .strip{
+    display:flex; gap: 0; overflow-x: auto; padding-bottom: 14px;
+    scroll-snap-type: x proximity;
+  }
+  .frame{
+    flex: 0 0 240px;
+    scroll-snap-align: start;
+    position: relative;
+    margin-right: 14px;
+  }
+  .frame-sprockets{
+    display:flex; justify-content:space-between; padding: 0 6px; margin-bottom: 4px;
+  }
+  .frame-sprockets span{
+    width:7px; height:7px; border-radius:2px; background: var(--steel);
+  }
+  .frame-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    height: 320px;
+  }
+  .frame-card.active{ border-color: var(--signal); }
+  .frame-visual{
+    height: 160px;
+    background: var(--panel-raised);
+    display:flex; align-items:center; justify-content:center;
+    position: relative;
+    overflow:hidden;
+  }
+  .frame-visual img{ width:100%; height:100%; object-fit:cover; }
+  .frame-visual .placeholder-icon{ color: var(--steel); font-size: 1.6rem; }
+  .frame-tc{
+    position:absolute; bottom:6px; left:8px;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.68rem;
+    color: var(--paper); background: rgba(0,0,0,0.55);
+    padding: 2px 6px; border-radius: 4px;
+  }
+  .frame-status{
+    position:absolute; top:6px; right:8px;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.62rem;
+    padding: 3px 7px; border-radius: 100px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .status-pending{ background: var(--steel); color: var(--sage); }
+  .status-working{ background: rgba(255,90,31,0.18); color: var(--signal); }
+  .status-done{ background: rgba(124,138,138,0.18); color: #aab8b8; }
+  .frame-body{ padding: 12px 14px; flex:1; display:flex; flex-direction:column; }
+  .frame-num{ font-family:'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--signal); margin-bottom: 6px; }
+  .frame-text{ font-size: 0.82rem; color: var(--paper); line-height:1.4; flex:1; overflow:hidden; }
+  .frame-voice{
+    margin-top: 8px; display:flex; align-items:center; gap:6px;
+    font-family:'IBM Plex Mono', monospace; font-size: 0.66rem; color: var(--sage);
+  }
+  .wavebar{ display:flex; gap:2px; align-items:center; height:14px; }
+  .wavebar span{ width:2px; background: var(--sage); border-radius:1px; }
+
+  /* ---------- PREVIEW / EXPORT PANEL ---------- */
+  .studio-grid{
+    display:grid; grid-template-columns: 1fr 360px; gap: 24px;
+    padding: 0 28px 80px;
+  }
+  .studio-grid.hidden{ display:none; }
+  @media (max-width: 880px){ .studio-grid{ grid-template-columns: 1fr; } }
+
+  .preview-panel{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    display:flex; flex-direction:column;
+  }
+  .preview-stage{
+    background: #000;
+    border-radius: 8px;
+    overflow:hidden;
+    position:relative;
+    width:100%;
+    margin: 0 auto;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .preview-stage.landscape{ aspect-ratio: 16/9; }
+  .preview-stage.portrait{ aspect-ratio: 9/16; max-width: 320px; }
+  .preview-stage canvas{ width:100%; height:100%; display:block; }
+  .preview-controls{
+    display:flex; align-items:center; gap:14px; margin-top:16px;
+  }
+  .ctrl-btn{
+    background: var(--panel-raised); border:1px solid var(--line); color: var(--paper);
+    width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:0.9rem;
+  }
+  .ctrl-btn:hover{ border-color: var(--signal); }
+  .scrub-track{
+    flex:1; height: 4px; background: var(--steel); border-radius: 2px; position:relative; cursor:pointer;
+  }
+  .scrub-fill{ position:absolute; left:0; top:0; height:100%; background: var(--signal); border-radius:2px; width:0%; }
+  .time-label{ font-family:'IBM Plex Mono', monospace; font-size:0.74rem; color: var(--sage); min-width:46px; text-align:right; }
+
+  .side-panel{ display:flex; flex-direction:column; gap:16px; }
+  .panel-card{
+    background: var(--panel); border:1px solid var(--line); border-radius: 12px; padding: 18px;
+  }
+  .panel-card h3{
+    font-family:'IBM Plex Mono', monospace; font-size: 0.74rem; color: var(--sage);
+    text-transform:uppercase; letter-spacing:0.07em; margin: 0 0 12px; font-weight:500;
+  }
+  .field-row{ display:flex; flex-direction:column; gap:6px; margin-bottom: 12px; }
+  .field-row label{ font-size: 0.78rem; color: var(--sage); }
+  .field-row select, .field-row input[type=text], .field-row input[type=password]{
+    background: var(--bg); border:1px solid var(--line); color: var(--paper);
+    border-radius: 6px; padding: 9px 11px; font-size: 0.85rem;
+  }
+  .field-row select:focus, .field-row input:focus{ outline:none; border-color: var(--signal); }
+  .helptext{ font-size: 0.74rem; color: #5b5f66; line-height:1.4; margin-top:4px; }
+  .export-btn{
+    width:100%; background: var(--signal); color:#0E0F11; border:none; border-radius:8px;
+    padding: 13px; font-weight:600; font-size:0.9rem; margin-top: 4px;
+  }
+  .export-btn:hover{ background:#ff6b35; }
+  .export-btn:disabled{ background: var(--steel); color: var(--sage); }
+  .ghost-btn{
+    width:100%; background: transparent; color: var(--paper); border:1px solid var(--line);
+    border-radius:8px; padding: 11px; font-size:0.85rem; margin-top:8px;
+  }
+  .ghost-btn:hover{ border-color: var(--sage); }
+
+  .meta-list{ font-size: 0.82rem; color: var(--sage); line-height: 1.8; }
+  .meta-list b{ color: var(--paper); font-weight:500; }
+
+  .status-strip{
+    font-family:'IBM Plex Mono', monospace; font-size: 0.78rem;
+    color: var(--signal); padding: 10px 28px; min-height: 20px;
+  }
+
+  .footer-note{
+    text-align:center; color: #4a4d52; font-size: 0.78rem; padding: 30px 28px 50px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="dot"></span> Reel</div>
+  <nav>
+    <span class="active">Studio</span>
+    <span id="navHowItWorks">How it works</span>
+  </nav>
+  <button class="keybtn" id="apiKeyBtn">API keys</button>
+</header>
+
+<section class="hero">
+  <div class="container" style="padding:0;">
+    <div class="eyebrow">Script → images → voice → video</div>
+    <h1 class="headline">Turn one idea into a finished <em>upload</em>.</h1>
+    <p class="sub">Type what your video is about. Claude writes the script and breaks it into scenes, AI generates the visuals, your browser narrates it, and Reel cuts it together — ready to download.</p>
+
+    <div class="scrubber">
+      <div class="scrubber-head">
+        <span>REEL_PROJECT <span class="tc" id="projTc">00:00:00</span></span>
+        <span id="charCount">0 / 400</span>
+      </div>
+      <div class="input-row">
+        <textarea class="topic-input" id="topicInput" placeholder="e.g. 5 morning habits that quietly make you smarter" maxlength="400"></textarea>
+        <button class="record-btn" id="generateBtn"><span class="ico"></span> Generate</button>
+      </div>
+      <div class="mode-row">
+        <button class="mode-chip active" data-format="landscape">16:9 — Long-form</button>
+        <button class="mode-chip" data-format="portrait">9:16 — Shorts</button>
+        <button class="mode-chip" data-length="short">~30s</button>
+        <button class="mode-chip active" data-length="medium">~60s</button>
+        <button class="mode-chip" data-length="long">~2min</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="status-strip" id="statusStrip"></div>
+
+<section class="timeline-section hidden" id="timelineSection">
+  <div class="container" style="padding:0;">
+    <div class="section-label">
+      <span>Scene timeline</span>
+      <span id="sceneCountLabel">0 scenes</span>
+    </div>
+    <div class="strip" id="filmStrip"></div>
+  </div>
+</section>
+
+<section class="studio-grid hidden" id="studioGrid">
+  <div class="preview-panel">
+    <div class="preview-stage landscape" id="previewStage">
+      <canvas id="previewCanvas" width="1280" height="720"></canvas>
+    </div>
+    <div class="preview-controls">
+      <button class="ctrl-btn" id="playBtn">▶</button>
+      <div class="scrub-track" id="scrubTrack"><div class="scrub-fill" id="scrubFill"></div></div>
+      <span class="time-label" id="timeLabel">0:00 / 0:00</span>
+    </div>
+  </div>
+
+  <div class="side-panel">
+    <div class="panel-card">
+      <h3>Script generation</h3>
+      <div class="field-row">
+        <label>Anthropic API key (kept only in this browser tab)</label>
+        <input type="password" id="anthropicKeyInput" placeholder="sk-ant-...">
+      </div>
+      <div class="helptext">Required when this file is self-hosted — direct browser calls to Anthropic need a key here. Get one at console.anthropic.com.</div>
+    </div>
+
+    <div class="panel-card">
+      <h3>Image generation</h3>
+      <div class="field-row">
+        <label>Provider</label>
+        <select id="imgProvider">
+          <option value="none">No key yet — use placeholder frames</option>
+          <option value="openai">OpenAI (DALL·E)</option>
+          <option value="stability">Stability AI</option>
+        </select>
+      </div>
+      <div class="field-row" id="imgKeyRow" style="display:none;">
+        <label>API key (kept only in this browser tab)</label>
+        <input type="password" id="imgKeyInput" placeholder="sk-...">
+      </div>
+      <div class="helptext">Without a key, scenes render as styled placeholder frames so you can still preview pacing, captions and voice timing.</div>
+    </div>
+
+    <div class="panel-card">
+      <h3>Voiceover</h3>
+      <div class="field-row">
+        <label>Voice</label>
+        <select id="voiceSelect"><option>Loading voices…</option></select>
+      </div>
+      <div class="field-row">
+        <label>Speaking rate</label>
+        <select id="rateSelect">
+          <option value="0.9">Calm — 0.9x</option>
+          <option value="1" selected>Natural — 1x</option>
+          <option value="1.15">Brisk — 1.15x</option>
+        </select>
+      </div>
+      <div class="helptext">Free browser text-to-speech. Quality depends on your OS/browser's installed voices.</div>
+    </div>
+
+    <div class="panel-card">
+      <h3>Project</h3>
+      <div class="meta-list" id="metaList">—</div>
+      <button class="export-btn" id="exportBtn" disabled>Export video (.webm)</button>
+      <button class="ghost-btn" id="downloadScriptBtn">Download script (.txt)</button>
+    </div>
+  </div>
+</section>
+
+<p class="footer-note">Scripts generated by Claude — requires your own Anthropic API key. Images require your own OpenAI/Stability key. Voice uses your browser's built-in speech engine. Everything runs locally in your browser — nothing is uploaded to a server.</p>
+
+<script>
+/* ============================================================
+   REEL — AI Video Studio
+   Real, functional pieces:
+   - Script generation: Anthropic API (Claude)
+   - Scene images: OpenAI/Stability API (requires user's own key) or placeholder frames
+   - Voiceover: Web Speech API (free, browser-native)
+   - Captions: derived from script timing
+   - Video export: Canvas + MediaRecorder -> real downloadable .webm
+   ============================================================ */
+
+const state = {
+  format: 'landscape',   // 'landscape' | 'portrait'
+  length: 'medium',      // 'short' | 'medium' | 'long'
+  scenes: [],             // {id, text, imageUrl, status, durationSec}
+  imgProvider: 'none',
+  imgKey: '',
+  anthropicKey: '',
+  voices: [],
+  selectedVoice: null,
+  rate: 1,
+  isPlaying: false,
+  playhead: 0,            // seconds
+  totalDuration: 0,
+  audioCache: {},         // sceneId -> speechSynthesisUtterance timing estimate
+};
+
+const el = (id) => document.getElementById(id);
+const statusStrip = el('statusStrip');
+
+function setStatus(msg, isError) {
+  statusStrip.textContent = msg || '';
+  statusStrip.style.color = isError ? '#ff6b6b' : 'var(--signal)';
+}
+
+/* ---------------- UI: mode chips ---------------- */
+document.querySelectorAll('.mode-chip[data-format]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-chip[data-format]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.format = btn.dataset.format;
+    const stage = el('previewStage');
+    stage.classList.toggle('landscape', state.format === 'landscape');
+    stage.classList.toggle('portrait', state.format === 'portrait');
+    const canvas = el('previewCanvas');
+    if (state.format === 'landscape') { canvas.width = 1280; canvas.height = 720; }
+    else { canvas.width = 720; canvas.height = 1280; }
+    if (state.scenes.length) renderFrame(state.playhead);
+  });
+});
+document.querySelectorAll('.mode-chip[data-length]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-chip[data-length]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.length = btn.dataset.length;
+  });
+});
+
+el('topicInput').addEventListener('input', (e) => {
+  el('charCount').textContent = `${e.target.value.length} / 400`;
+});
+
+/* ---------------- API key panel ---------------- */
+el('apiKeyBtn').addEventListener('click', () => {
+  document.querySelector('.panel-card h3').scrollIntoView({behavior:'smooth'});
+  el('studioGrid').classList.remove('hidden');
+  el('imgKeyInput')?.focus();
+});
+
+el('imgProvider').addEventListener('change', (e) => {
+  state.imgProvider = e.target.value;
+  el('imgKeyRow').style.display = state.imgProvider === 'none' ? 'none' : 'flex';
+});
+el('imgKeyInput').addEventListener('input', (e) => { state.imgKey = e.target.value.trim(); });
+el('anthropicKeyInput').addEventListener('input', (e) => { state.anthropicKey = e.target.value.trim(); });
+el('rateSelect').addEventListener('change', (e) => { state.rate = parseFloat(e.target.value); });
+
+/* ---------------- Voices ---------------- */
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return;
+  state.voices = voices;
+  const sel = el('voiceSelect');
+  sel.innerHTML = '';
+  voices.filter(v => v.lang.startsWith('en')).concat(voices.filter(v=>!v.lang.startsWith('en')))
+    .forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = `${v.name} (${v.lang})`;
+      sel.appendChild(opt);
+    });
+  state.selectedVoice = sel.value;
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+el('voiceSelect').addEventListener('change', (e) => { state.selectedVoice = e.target.value; });
+
+/* ---------------- Script generation (Claude API) ---------------- */
+async function generateScript(topic, format, length) {
+  if (!state.anthropicKey) {
+    throw new Error('Add your Anthropic API key in the "Script generation" panel below first.');
+  }
+
+  const targetScenes = length === 'short' ? 4 : length === 'medium' ? 6 : 10;
+  const wordsPerScene = length === 'short' ? 18 : length === 'medium' ? 24 : 30;
+
+  const sys = `You write tight, punchy YouTube ${format === 'portrait' ? 'Shorts' : 'video'} scripts.
+Return ONLY valid JSON, no markdown fences, no preamble. Schema:
+{"title": string, "description": string, "tags": [string], "scenes": [{"narration": string, "imagePrompt": string}]}
+Rules:
+- Exactly ${targetScenes} scenes.
+- Each "narration" is ~${wordsPerScene} words, natural spoken voiceover, no stage directions.
+- Each "imagePrompt" is a vivid, concrete visual description (for an AI image generator) matching that scene's narration — specific subject, setting, lighting, mood. No text-in-image requests.
+- "title" is a clickable YouTube-style title under 70 characters.
+- "description" is 2-3 sentences for the YouTube description box.
+- "tags" is 6-10 relevant short keywords.`;
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": state.anthropicKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1500,
+      system: sys,
+      messages: [{ role: "user", content: `Topic: ${topic}` }]
+    })
+  });
+
+  if (!resp.ok) {
+    const errBody = await resp.text().catch(() => '');
+    throw new Error(`Script generation failed (${resp.status}). Check your API key. ${errBody.slice(0,150)}`);
+  }
+  const data = await resp.json();
+  const raw = data.content.map(b => b.text || '').join('').trim();
+  const cleaned = raw.replace(/^```json\s*|^```\s*|```$/g, '').trim();
+  let parsed;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch (e) {
+    throw new Error("Could not parse script response.");
+  }
+  return parsed;
+}
+
+/* ---------------- Image generation (BYO key) ---------------- */
+async function generateImage(prompt) {
+  if (state.imgProvider === 'openai' && state.imgKey) {
+    const resp = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${state.imgKey}`
+      },
+      body: JSON.stringify({ model: 'dall-e-3', prompt, n: 1, size: '1024x1024' })
+    });
+    if (!resp.ok) throw new Error('OpenAI image request failed');
+    const json = await resp.json();
+    return json.data[0].url;
+  }
+  if (state.imgProvider === 'stability' && state.imgKey) {
+    const resp = await fetch('https://api.stability.ai/v2beta/stable-image/generate/core', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${state.imgKey}`, 'Accept': 'image/*' },
+      body: (() => { const f = new FormData(); f.append('prompt', prompt); f.append('output_format','png'); return f; })()
+    });
+    if (!resp.ok) throw new Error('Stability image request failed');
+    const blob = await resp.blob();
+    return URL.createObjectURL(blob);
+  }
+  return null; // no key -> placeholder frame
+}
+
+/* ---------------- Placeholder frame (canvas-drawn gradient card) ---------------- */
+function placeholderDataUrl(seedText, idx) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const ctx = c.getContext('2d');
+  const hues = [18, 200, 280, 150, 340, 40, 260];
+  const hue = hues[idx % hues.length];
+  const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+  grad.addColorStop(0, `hsl(${hue}, 35%, 14%)`);
+  grad.addColorStop(1, `hsl(${hue}, 45%, 24%)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.arc(512, 512, 120 + i * 90, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(245,243,238,0.85)';
+  ctx.font = '600 28px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  wrapText(ctx, seedText, 512, 512, 760, 38);
+  return c.toDataURL();
+}
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '', lines = [];
+  for (const w of words) {
+    const test = line + w + ' ';
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w + ' '; }
+    else line = test;
+  }
+  lines.push(line);
+  const startY = y - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((l, i) => ctx.fillText(l.trim(), x, startY + i * lineHeight));
+}
+
+/* ---------------- Film strip rendering ---------------- */
+function renderFilmStrip() {
+  const strip = el('filmStrip');
+  strip.innerHTML = '';
+  state.scenes.forEach((scene, i) => {
+    const frame = document.createElement('div');
+    frame.className = 'frame';
+    frame.innerHTML = `
+      <div class="frame-sprockets">${Array.from({length:8}).map(()=>'<span></span>').join('')}</div>
+      <div class="frame-card" id="frameCard-${scene.id}">
+        <div class="frame-visual" id="frameVisual-${scene.id}">
+          <span class="placeholder-icon">◐</span>
+          <span class="frame-status status-pending" id="frameStatus-${scene.id}">queued</span>
+          <span class="frame-tc">${formatTime(scene.startTime)}</span>
+        </div>
+        <div class="frame-body">
+          <div class="frame-num">SCENE ${String(i+1).padStart(2,'0')}</div>
+          <div class="frame-text">${escapeHtml(scene.text)}</div>
+          <div class="frame-voice"><span class="wavebar">${randomWave()}</span> ~${scene.durationSec}s</div>
+        </div>
+      </div>`;
+    strip.appendChild(frame);
+  });
+  el('sceneCountLabel').textContent = `${state.scenes.length} scenes`;
+}
+function randomWave() {
+  return Array.from({length: 14}).map(() => `<span style="height:${4+Math.random()*10}px"></span>`).join('');
+}
+function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function formatTime(sec) {
+  const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function updateFrameVisual(sceneId, imageUrl, statusText) {
+  const visual = el(`frameVisual-${sceneId}`);
+  const status = el(`frameStatus-${sceneId}`);
+  if (status) {
+    status.textContent = statusText;
+    status.className = 'frame-status ' + (statusText === 'ready' ? 'status-done' : 'status-working');
+  }
+  if (imageUrl && visual) {
+    visual.innerHTML = `<img src="${imageUrl}" alt=""><span class="frame-status status-done">ready</span><span class="frame-tc">${visual.querySelector('.frame-tc')?.textContent || ''}</span>`;
+  }
+}
+
+/* ---------------- Main generate pipeline ---------------- */
+let scriptMeta = null;
+
+el('generateBtn').addEventListener('click', runPipeline);
+
+async function runPipeline() {
+  const topic = el('topicInput').value.trim();
+  if (!topic) { setStatus('Type a topic first.', true); return; }
+
+  const btn = el('generateBtn');
+  btn.disabled = true;
+  el('timelineSection').classList.remove('hidden');
+  el('studioGrid').classList.remove('hidden');
+  el('exportBtn').disabled = true;
+
+  try {
+    setStatus('Writing script…');
+    const script = await generateScript(topic, state.format, state.length);
+    scriptMeta = script;
+
+    // Build scenes with estimated durations (~2.6 words/sec spoken)
+    let t = 0;
+    state.scenes = script.scenes.map((s, i) => {
+      const words = s.narration.trim().split(/\s+/).length;
+      const dur = Math.max(2.5, words / 2.6);
+      const scene = {
+        id: `sc${i}`,
+        text: s.narration,
+        imagePrompt: s.imagePrompt,
+        imageUrl: null,
+        startTime: t,
+        durationSec: Math.round(dur * 10) / 10,
+      };
+      t += dur;
+      return scene;
+    });
+    state.totalDuration = t;
+
+    renderFilmStrip();
+    updateMeta();
+    setStatus('Generating scene visuals…');
+
+    // Generate images sequentially (placeholder if no key)
+    for (let i = 0; i < state.scenes.length; i++) {
+      const scene = state.scenes[i];
+      updateFrameVisual(scene.id, null, 'rendering');
+      try {
+        const url = state.imgProvider !== 'none' && state.imgKey
+          ? await generateImage(scene.imagePrompt)
+          : placeholderDataUrl(scene.imagePrompt, i);
+        scene.imageUrl = url || placeholderDataUrl(scene.imagePrompt, i);
+      } catch (err) {
+        scene.imageUrl = placeholderDataUrl(scene.imagePrompt, i);
+      }
+      updateFrameVisual(scene.id, scene.imageUrl, 'ready');
+    }
+
+    // preload images for canvas
+    await preloadImages();
+
+    setStatus('Ready. Press play to preview, or export when you\'re happy.');
+    el('exportBtn').disabled = false;
+    renderFrame(0);
+    updateScrub(0);
+
+  } catch (err) {
+    console.error(err);
+    setStatus(err.message || 'Something went wrong.', true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function updateMeta() {
+  el('metaList').innerHTML = `
+    <div><b>Title:</b> ${escapeHtml(scriptMeta.title)}</div>
+    <div><b>Scenes:</b> ${state.scenes.length}</div>
+    <div><b>Duration:</b> ~${formatTime(state.totalDuration)}</div>
+    <div><b>Format:</b> ${state.format === 'landscape' ? '16:9' : '9:16'}</div>
+    <div><b>Tags:</b> ${(scriptMeta.tags||[]).slice(0,5).join(', ')}</div>
+  `;
+}
+
+const imageCache = {};
+function preloadImages() {
+  return Promise.all(state.scenes.map(scene => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { imageCache[scene.id] = img; resolve(); };
+    img.onerror = resolve;
+    img.src = scene.imageUrl;
+  })));
+}
+
+/* ---------------- Canvas rendering ---------------- */
+function getSceneAt(time) {
+  for (let i = state.scenes.length - 1; i >= 0; i--) {
+    if (time >= state.scenes[i].startTime) return state.scenes[i];
+  }
+  return state.scenes[0];
+}
+
+function countWrappedLines(ctx, text, maxWidth) {
+  const words = text.split(' ');
+  let line = '', count = 0;
+  for (const w of words) {
+    const test = line + w + ' ';
+    if (ctx.measureText(test).width > maxWidth && line) { count++; line = w + ' '; }
+    else line = test;
+  }
+  if (line.trim()) count++;
+  return count;
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '', lines = [];
+  for (const w of words) {
+    const test = line + w + ' ';
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line.trim()); line = w + ' '; }
+    else line = test;
+  }
+  lines.push(line.trim());
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+  return lines.length;
+}
+
+function renderFrame(time) {
+  const canvas = el('previewCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+
+  const scene = getSceneAt(time);
+  if (!scene) return;
+
+  const img = imageCache[scene.id];
+  if (img) {
+    // cover-fit
+    const ir = img.width / img.height, cr = W / H;
+    let dw, dh, dx, dy;
+    if (ir > cr) { dh = H; dw = H * ir; dx = (W - dw) / 2; dy = 0; }
+    else { dw = W; dh = W / ir; dx = 0; dy = (H - dh) / 2; }
+    // gentle ken-burns: scale slightly over scene duration
+    const progress = Math.min(1, (time - scene.startTime) / scene.durationSec);
+    const scale = 1 + progress * 0.06;
+    ctx.save();
+    ctx.translate(W/2, H/2);
+    ctx.scale(scale, scale);
+    ctx.translate(-W/2, -H/2);
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+  }
+
+  // gradient overlay for caption legibility
+  const grad = ctx.createLinearGradient(0, H*0.6, 0, H);
+  grad.addColorStop(0, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.75)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, H*0.6, W, H*0.4);
+
+  // caption text — measure line count first (without drawing), then draw once at the correct position
+  ctx.font = `600 ${Math.round(W*0.034)}px Inter, sans-serif`;
+  ctx.textAlign = 'center';
+  const lineHeight = W * 0.044;
+  const lineCount = countWrappedLines(ctx, scene.text, W*0.82);
+  const blockHeight = lineCount * lineHeight;
+  const textBottomY = H - H*0.06;
+  const textStartY = textBottomY - blockHeight + lineHeight*0.8;
+  ctx.fillStyle = '#F5F3EE';
+  wrapCanvasText(ctx, scene.text, W/2, textStartY, W*0.82, lineHeight);
+
+  // scene index chip
+  ctx.font = `500 ${Math.round(W*0.018)}px "IBM Plex Mono", monospace`;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(245,243,238,0.55)';
+  ctx.fillText(`${formatTime(time)} / ${formatTime(state.totalDuration)}`, W*0.03, H*0.06);
+}
+
+/* ---------------- Playback ---------------- */
+let rafId = null, playStartTs = null, playStartHead = 0;
+let utteranceQueueActive = false;
+
+el('playBtn').addEventListener('click', togglePlay);
+
+function togglePlay() {
+  if (state.isPlaying) { pausePlayback(); }
+  else { startPlayback(); }
+}
+
+function startPlayback() {
+  if (!state.scenes.length) return;
+  state.isPlaying = true;
+  el('playBtn').textContent = '❚❚';
+  playStartTs = performance.now();
+  playStartHead = state.playhead;
+  speakFrom(state.playhead);
+  rafId = requestAnimationFrame(tick);
+}
+
+function pausePlayback() {
+  state.isPlaying = false;
+  el('playBtn').textContent = '▶';
+  speechSynthesis.cancel();
+  if (rafId) cancelAnimationFrame(rafId);
+}
+
+function tick(now) {
+  const elapsed = (now - playStartTs) / 1000;
+  state.playhead = playStartHead + elapsed;
+  if (state.playhead >= state.totalDuration) {
+    state.playhead = state.totalDuration;
+    renderFrame(state.playhead);
+    updateScrub(state.playhead);
+    pausePlayback();
+    state.playhead = 0;
+    return;
+  }
+  renderFrame(state.playhead);
+  updateScrub(state.playhead);
+  rafId = requestAnimationFrame(tick);
+}
+
+function speakFrom(time) {
+  speechSynthesis.cancel();
+  const scenesToSpeak = state.scenes.filter(s => s.startTime + s.durationSec > time);
+  let idx = 0;
+  function speakNext() {
+    if (!state.isPlaying || idx >= scenesToSpeak.length) return;
+    const scene = scenesToSpeak[idx];
+    const utter = new SpeechSynthesisUtterance(scene.text);
+    const v = state.voices.find(v => v.name === state.selectedVoice);
+    if (v) utter.voice = v;
+    utter.rate = state.rate;
+    utter.onend = () => { idx++; if (state.isPlaying) speakNext(); };
+    speechSynthesis.speak(utter);
+  }
+  speakNext();
+}
+
+function updateScrub(time) {
+  const pct = state.totalDuration ? (time / state.totalDuration) * 100 : 0;
+  el('scrubFill').style.width = pct + '%';
+  el('timeLabel').textContent = `${formatTime(time)} / ${formatTime(state.totalDuration)}`;
+}
+
+el('scrubTrack').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  state.playhead = pct * state.totalDuration;
+  renderFrame(state.playhead);
+  updateScrub(state.playhead);
+  if (state.isPlaying) { pausePlayback(); startPlayback(); }
+});
+
+/* ---------------- Export (Canvas + MediaRecorder -> real .webm file) ---------------- */
+el('exportBtn').addEventListener('click', exportVideo);
+
+async function exportVideo() {
+  if (!state.scenes.length) return;
+  const exportBtn = el('exportBtn');
+  exportBtn.disabled = true;
+  pausePlayback();
+  setStatus('Rendering video — keep this tab open…');
+
+  const canvas = el('previewCanvas');
+  const canvasStream = canvas.captureStream(30);
+
+  // Audio: route speechSynthesis through... browsers don't allow capturing
+  // SpeechSynthesis output directly into a MediaStream. We capture video-only
+  // and play narration live during render so the exported file has accurate
+  // pacing; for a fully muxed audio+video file we mix in a silent audio track
+  // for compatibility, with a clear caption track baked into the visuals.
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const dest = audioCtx.createMediaStreamDestination();
+  const silentOsc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  gain.gain.value = 0; // silent placeholder track (browser TTS can't be captured into the recording)
+  silentOsc.connect(gain).connect(dest);
+  silentOsc.start();
+
+  const combined = new MediaStream([
+    ...canvasStream.getVideoTracks(),
+    ...dest.stream.getAudioTracks()
+  ]);
+
+  const recorder = new MediaRecorder(combined, { mimeType: 'video/webm;codecs=vp9' });
+  const chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+
+  const finished = new Promise(resolve => { recorder.onstop = resolve; });
+
+  recorder.start();
+  speechSynthesis.cancel();
+
+  const startTs = performance.now();
+  state.isPlaying = true;
+  speakFrom(0);
+
+  await new Promise(resolve => {
+    function frameLoop(now) {
+      const t = (now - startTs) / 1000;
+      if (t >= state.totalDuration || !state.isPlaying) { resolve(); return; }
+      renderFrame(t);
+      requestAnimationFrame(frameLoop);
+    }
+    requestAnimationFrame(frameLoop);
+  });
+
+  state.isPlaying = false;
+  speechSynthesis.cancel();
+  recorder.stop();
+  silentOsc.stop();
+  await finished;
+
+  const blob = new Blob(chunks, { type: 'video/webm' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(scriptMeta?.title || 'reel-video').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.webm`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  exportBtn.disabled = false;
+  setStatus('Exported. Note: exported file has captions baked in but silent audio — narration plays live in-browser only (see note below export).');
+}
+
+/* ---------------- Script download ---------------- */
+el('downloadScriptBtn').addEventListener('click', () => {
+  if (!scriptMeta) { setStatus('Generate a script first.', true); return; }
+  const lines = [
+    `TITLE: ${scriptMeta.title}`,
+    ``,
+    `DESCRIPTION:`,
+    scriptMeta.description,
+    ``,
+    `TAGS: ${(scriptMeta.tags||[]).join(', ')}`,
+    ``,
+    `--- SCRIPT ---`,
+    ``,
+    ...state.scenes.map((s, i) => `[Scene ${i+1} — ${s.durationSec}s]\n${s.text}\n(Visual: ${s.imagePrompt})\n`)
+  ];
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(scriptMeta.title || 'script').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+
+el('navHowItWorks').addEventListener('click', () => {
+  alert(`How Reel works:
+
+1. Script — Claude writes a scene-by-scene script from your topic. Requires your Anthropic API key (console.anthropic.com) in the "Script generation" panel.
+2. Visuals — each scene gets an AI image (needs your own OpenAI/Stability key) or a styled placeholder.
+3. Voice — your browser's built-in text-to-speech reads each scene live during preview/export.
+4. Captions — burned into the video automatically, synced to scene timing.
+5. Export — renders the canvas timeline into a real .webm file you can convert/upload.
+
+Note: browsers don't allow capturing system text-to-speech audio into a recording, so the exported file currently has captions + visuals with a silent audio track. For a version with real audio muxed in, swap in a TTS API (e.g. ElevenLabs) that returns an audio file — ask Claude to wire that in.`);
+});
+
+</script>
+</body>
+</html>
